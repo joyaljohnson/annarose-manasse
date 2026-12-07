@@ -1,0 +1,36 @@
+node_modules
+dist
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# PRIVATE: never commit
+letter-content.md
+supabase/seed.private.sql
+src/dev-fixture/
+supabase/.temp
+.claude/
+
+# Local test and QA output (QA screenshots show the real letter)
+test-results/
+playwright-report/
+qa-reports/
+qa-screenshots/
+
+# Large original artwork (the web-ready versions in public/img/ are committed)
+assets-src/envelope-front.png
+assets-src/envelope-back-body.png
+assets-src/envelope-flap.png
+assets-src/envelope-flap-inner.png
+assets-src/flap-florals.png
+assets-src/wax-seal.png
+assets-src/floral-corner.png
+assets-src/paper-texture.png
+assets-src/og-envelope.jpg
+
+# Personal media: never committed (the files go to private storage)
+private-media/
+public/dev-media/
+tsconfig.tsbuildinfo
+supabase/guide.private.sql

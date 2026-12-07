@@ -1,0 +1,82 @@
+{
+  "name": "akeena-letters",
+  "version": "0.0.0",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "preview": "vite preview",
+    "check:leaks": "node scripts/check-leaks.mjs",
+    "seed:build": "tsx scripts/build-seed.ts",
+    "guide:build": "tsx scripts/build-guide-seed.ts",
+    "images:build": "node scripts/build-images.mjs",
+    "ci:local": "bash scripts/ci-local.sh",
+    "e2e": "playwright test",
+    "shots": "tsx scripts/screenshots.ts",
+    "art:build": "node scripts/process-art.mjs && node scripts/build-images.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joyaljohnson/akeena.git"
+  },
+  "bugs": {
+    "url": "https://github.com/joyaljohnson/akeena/issues"
+  },
+  "homepage": "https://github.com/joyaljohnson/akeena#readme",
+  "dependencies": {
+    "@fontsource/alex-brush": "^5.3.0",
+    "@fontsource/allura": "^5.3.0",
+    "@fontsource/cinzel": "^5.3.0",
+    "@fontsource/cormorant-garamond": "^5.3.0",
+    "@fontsource/dancing-script": "^5.3.0",
+    "@fontsource/eb-garamond": "^5.3.0",
+    "@fontsource/great-vibes": "^5.3.0",
+    "@fontsource/homemade-apple": "^5.3.0",
+    "@fontsource/lora": "^5.3.0",
+    "@fontsource/montserrat": "^5.3.0",
+    "@fontsource/nunito": "^5.3.0",
+    "@fontsource/parisienne": "^5.3.0",
+    "@fontsource/pinyon-script": "^5.3.0",
+    "@fontsource/playfair-display": "^5.3.0",
+    "@fontsource/poppins": "^5.3.0",
+    "@fontsource/sacramento": "^5.3.0",
+    "@supabase/supabase-js": "^2.118.0",
+    "framer-motion": "^14.6.0",
+    "html-to-image": "^1.11.13",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
+    "@electric-sql/pglite": "^0.5.11",
+    "@eslint/js": "^10.0.1",
+    "@fontsource/josefin-sans": "^5.3.0",
+    "@playwright/test": "^1.64.1",
+    "@types/node": "^26.6.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "eslint": "^10.13.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "ffmpeg-static": "^5.3.0",
+    "globals": "^17.13.0",
+    "opentype.js": "^2.0.0",
+    "prettier": "^3.9.10",
+    "sharp": "^0.35.5",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.72.0",
+    "vite": "^8.3.5",
+    "vitest": "^5.0.5"
+  },
+  "private": true,
+  "type": "module"
+}

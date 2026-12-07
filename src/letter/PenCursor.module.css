@@ -1,0 +1,62 @@
+/* The quill sits at the top-left of its box and is moved by transform. Its nib is the box's origin. */
+.pen {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* The writing hand: a lively tilt about the nib, plus a small bob like pen strokes. Two nested
+   boxes so the two movements never fight over the same transform. */
+.swing {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+  transform: rotate(-42deg);
+  animation: swing 0.34s ease-in-out infinite alternate;
+}
+
+.bob {
+  position: absolute;
+  left: 0;
+  top: 0;
+  animation: bob 0.21s ease-in-out infinite alternate;
+}
+
+.svg {
+  position: absolute;
+  left: -0.6px;
+  top: -7.6px;
+  display: block;
+}
+
+@keyframes swing {
+  from {
+    transform: rotate(-52deg);
+  }
+  to {
+    transform: rotate(-30deg);
+  }
+}
+
+@keyframes bob {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(0.9px, 1.6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pen {
+    display: none;
+  }
+}
