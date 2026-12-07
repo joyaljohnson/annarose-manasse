@@ -3,6 +3,7 @@
 // only the triangle, the pocket layer shows everything except the triangle. Closed, they line up
 // pixel for pixel; open, the flap swings away and the inside shows through the V.
 import type { CSSProperties } from 'react';
+import { WaxSeal } from './WaxSeal';
 
 const ART = `${import.meta.env.BASE_URL}img/`;
 
@@ -101,7 +102,7 @@ export function FlapInnerArt({ className }: ArtProps) {
   );
 }
 
-/** The blush wax seal with Loki's face (public/img/wax-seal.webp, cut out by scripts/process-art.mjs). */
+/** The green wax seal with the couple's monogram (drawn in WaxSeal.tsx). */
 export function WaxSealArt({ className }: ArtProps) {
-  return <Picture name="wax-seal" className={className} />;
+  return <WaxSeal className={className} />;
 }

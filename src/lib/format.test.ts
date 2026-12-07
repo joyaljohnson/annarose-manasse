@@ -2,11 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   chapterLabel,
   describeEventTime,
-  fillTemplate,
   formatEventDate,
   formatEventDateShort,
   formatEventTime,
-  formatSignedAt,
 } from './format';
 
 describe('format', () => {
@@ -33,15 +31,6 @@ describe('format', () => {
     expect(describeEventTime(null)).toBe('Time to be confirmed');
     expect(describeEventTime(null, 'Evening function')).toBe('Evening function');
     expect(describeEventTime('19:00', 'Dinner')).toBe('7:00 pm · Dinner');
-  });
-
-  it('shows signing time in IST', () => {
-    expect(formatSignedAt('2026-11-03T09:35:00Z')).toBe('3 Nov 2026, 3:05 pm');
-    expect(formatSignedAt('2026-11-03T20:00:00Z')).toBe('4 Nov 2026, 1:30 am');
-  });
-
-  it('fills placeholders', () => {
-    expect(fillTemplate('{name}, hi {x}', { name: 'Riya' })).toBe('Riya, hi {x}');
   });
 
   it('spells chapter numbers', () => {

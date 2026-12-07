@@ -15,8 +15,8 @@
   justify-items: center;
 }
 
-/* The first screen: a greeting and the PIN boxes on plain paper. */
-.pinScreen {
+/* The first screen: a greeting on plain paper. */
+.greeting {
   display: grid;
   justify-items: center;
   gap: 0.9rem;
@@ -209,23 +209,6 @@
   object-fit: contain;
 }
 
-/* "Sealed by Loki" under the seal, over the lower part of the envelope back */
-.sealedBy {
-  position: absolute;
-  z-index: 4;
-  left: 0;
-  right: 0;
-  top: calc(var(--flap-h) + var(--seal) * 0.2);
-  margin: 0;
-  --hand-size: 0.95rem;
-  text-align: center;
-  color: var(--gold);
-  text-shadow:
-    0 0 6px rgba(255, 255, 255, 0.9),
-    0 0 2px rgba(255, 255, 255, 0.8);
-  pointer-events: none;
-}
-
 .sealButton {
   position: absolute;
   left: 50%;
@@ -244,17 +227,13 @@
   position: absolute;
   inset: -6px;
   border-radius: 50%;
-  box-shadow: 0 0 0 0 rgba(201, 163, 160, 0.55);
+  box-shadow: 0 0 0 0 rgba(79, 146, 125, 0.45);
   animation: pulse 2.2s ease-out infinite;
 }
 @keyframes pulse {
   to {
-    box-shadow: 0 0 0 18px rgba(201, 163, 160, 0);
+    box-shadow: 0 0 0 18px rgba(79, 146, 125, 0);
   }
-}
-
-.pin {
-  min-height: 150px;
 }
 
 @media (prefers-reduced-motion: reduce) {

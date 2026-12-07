@@ -5,14 +5,9 @@ dist
 .env.*
 !.env.example
 
-# PRIVATE: never commit
-letter-content.md
-supabase/seed.private.sql
-src/dev-fixture/
-supabase/.temp
 .claude/
 
-# Local test and QA output (QA screenshots show the real letter)
+# Local test and QA output 
 test-results/
 playwright-report/
 qa-reports/
@@ -29,8 +24,4 @@ assets-src/floral-corner.png
 assets-src/paper-texture.png
 assets-src/og-envelope.jpg
 
-# Personal media: never committed (the files go to private storage)
-private-media/
-public/dev-media/
 tsconfig.tsbuildinfo
-supabase/guide.private.sql

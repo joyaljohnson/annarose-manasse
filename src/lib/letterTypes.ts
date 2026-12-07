@@ -3,14 +3,6 @@ import { z } from 'zod';
 export const CHAPTER_THEMES = ['pearl', 'jewel', 'gold', 'pastel-metallic'] as const;
 export type ChapterTheme = (typeof CHAPTER_THEMES)[number];
 
-/** A web address, or a path on this site (used when previewing on this computer). */
-export const mediaUrl = z
-  .string()
-  .refine(
-    (v) => /^https?:\/\/\S+$/.test(v) || /^\/\S+$/.test(v),
-    'Please paste the full link, starting with https://',
-  );
-
 const required = (what: string) => z.string().min(1, `Please enter ${what}.`);
 
 const eventSchema = z.object({
@@ -48,43 +40,20 @@ const chapterSchema = z.object({
     .optional(),
 });
 
-export const letterContentSchema = z.object({
-  bride: z.object({ firstName: required('your first name'), signOff: required('a sign-off') }),
+/** The wedding invitation: the same for every guest, kept in src/content/invitation.ts. */
+export const invitationSchema = z.object({
+  bride: required('the bride’s name'),
+  groom: required('the groom’s name'),
+  /** Handwriting font for the names (an id from src/lib/handwriting.ts). */
+  fontId: z.string(),
   cover: z.object({
-    /** Optional moving picture behind the cover, and music that starts when the envelope opens. */
-    background: z
-      .object({
-        videoUrl: mediaUrl,
-        posterUrl: mediaUrl,
-        musicUrl: mediaUrl.optional(),
-        /** Soft ivory layer over the film so dark writing reads easily. Default on. */
-        veil: z.boolean().optional(),
-        /** Colour of the cover writing. Default dark. */
-        textColour: z.enum(['dark', 'white']).optional(),
-      })
-      .optional(),
-    headlineTemplate: required('a headline').refine((h) => h.includes('{name}'), {
-      message: 'Include {name} so each cover shows her name.',
-    }),
+    /** Small line above the names, e.g. "Together with their families". */
+    intro: required('the line above the names'),
+    /** The invitation itself, under the names. */
+    invite: required('the invitation line'),
   }),
-  duties: z.object({ title: required('a title'), items: z.array(required('the duty')) }),
-  chapters: z.array(chapterSchema),
-  closingQuote: required('the quote'),
-  acceptance: z.object({
-    question: required('the question'),
-    yesLabel: required('the button text'),
-  }),
-  oath: required('the oath'),
-  /** An optional link under the chapters, such as a Pinterest board for outfit ideas. */
-  /** The family dog's two small credits (seal and witness). Absent or disabled: neither shows. */
-  pet: z
-    .object({
-      name: required('the pet’s name'),
-      sealLine: required('the line under the seal'),
-      witnessLine: required('the witness line'),
-      enabled: z.boolean(),
-    })
-    .optional(),
+  chapters: z.array(chapterSchema).min(1),
+  /** An optional link under the event cards, such as a Pinterest board for outfit ideas. */
   moodboard: z
     .object({
       label: required('a label for the link'),
@@ -93,16 +62,10 @@ export const letterContentSchema = z.object({
     .optional(),
 });
 
-export type LetterContent = z.infer<typeof letterContentSchema>;
+export type Invitation = z.infer<typeof invitationSchema>;
 export type LetterChapter = z.infer<typeof chapterSchema>;
 export type LetterEvent = z.infer<typeof eventSchema>;
 
-/** What the booklet needs to render one bridesmaid's letter. */
-export type LetterData = {
-  name: string;
-  personalNote: string;
-  fontId: string;
-  content: LetterContent;
-};
-
-export type SignedInfo = { name: string; at: string };
+/** "Annarose & Manasse". */
+export const coupleNames = (inv: Pick<Invitation, 'bride' | 'groom'>) =>
+  `${inv.bride} & ${inv.groom}`;

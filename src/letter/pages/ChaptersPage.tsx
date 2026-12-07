@@ -1,12 +1,12 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   chapterLabel,
   describeEventTime,
   formatEventDate,
   formatEventDateShort,
 } from '../../lib/format';
-import type { LetterChapter, LetterContent } from '../../lib/letterTypes';
+import type { Invitation, LetterChapter } from '../../lib/letterTypes';
 import { ChapterIcon, DEFAULT_ICON_FOR_THEME } from '../ChapterIcon';
 import styles from './pages.module.css';
 
@@ -68,7 +68,7 @@ export function Swatches({ colours, label }: { colours: readonly Swatch[]; label
   );
 }
 
-/** Dates, times and venues (shared by the bridesmaid letter and the groomsmen page). */
+/** Dates, times and venues. */
 export function EventsSection({ chapter }: { chapter: LetterChapter }) {
   const many = chapter.events.length > 1;
   return (
@@ -134,23 +134,17 @@ function ChapterDetails({ chapter }: { chapter: LetterChapter }) {
 
 type ChapterCardProps = {
   chapter: LetterChapter;
-  /** Keeps the card open with no toggle (used by the image export). */
-  alwaysOpen?: boolean;
   defaultOpen?: boolean;
-  /** Opens the card on its own when this turns true (until the reader has opened one herself). */
+  /** Opens the card on its own when this turns true (until the reader has opened one). */
   autoOpen?: boolean;
   onToggle?: () => void;
-  /** Replaces the bridesmaid details (used by the groomsmen page). */
-  body?: ReactNode;
 };
 
 export function ChapterCard({
   chapter,
-  alwaysOpen = false,
   defaultOpen = false,
   autoOpen = false,
   onToggle,
-  body,
 }: ChapterCardProps) {
   const [open, setOpen] = useState(defaultOpen);
   const [seenAuto, setSeenAuto] = useState(false);
@@ -159,7 +153,7 @@ export function ChapterCard({
     if (autoOpen) setOpen(true);
   }
   const reduce = useReducedMotion();
-  const expanded = alwaysOpen || open;
+  const expanded = open;
   const dates = [...new Set(chapter.events.map((e) => formatEventDateShort(e.date)))].join(' · ');
   const bodyId = `${chapter.id}-body`;
 
@@ -178,33 +172,29 @@ export function ChapterCard({
 
   return (
     <article className={styles.card} data-theme={chapter.theme}>
-      {alwaysOpen ? (
-        <div className={styles.cardHead}>{head}</div>
-      ) : (
-        <button
-          type="button"
-          className={styles.cardHead}
-          aria-expanded={expanded}
-          aria-controls={bodyId}
-          onClick={() => {
-            onToggle?.();
-            setOpen((o) => !o);
-          }}
-        >
-          {head}
-        </button>
-      )}
+      <button
+        type="button"
+        className={styles.cardHead}
+        aria-expanded={expanded}
+        aria-controls={bodyId}
+        onClick={() => {
+          onToggle?.();
+          setOpen((o) => !o);
+        }}
+      >
+        {head}
+      </button>
       <AnimatePresence initial={false}>
         {expanded && (
           <motion.div
             id={bodyId}
             className={styles.cardBody}
-            initial={alwaysOpen ? false : { height: 0, opacity: 0 }}
+            initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: reduce ? 0 : 0.38, ease: [0.22, 1, 0.36, 1] }}
           >
-            {body ?? <ChapterDetails chapter={chapter} />}
+            <ChapterDetails chapter={chapter} />
           </motion.div>
         )}
       </AnimatePresence>
@@ -212,7 +202,7 @@ export function ChapterCard({
   );
 }
 
-export function Moodboard({ moodboard }: { moodboard: NonNullable<LetterContent['moodboard']> }) {
+export function Moodboard({ moodboard }: { moodboard: NonNullable<Invitation['moodboard']> }) {
   return (
     <section className={styles.moodboard} aria-labelledby="moodboard-title">
       <svg className={styles.moodIcon} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -239,17 +229,12 @@ export function Moodboard({ moodboard }: { moodboard: NonNullable<LetterContent[
 export function ChaptersPage({
   chapters,
   moodboard,
-  alwaysOpen = false,
   autoOpenFirst = false,
-  renderBody,
 }: {
   chapters: readonly LetterChapter[];
-  moodboard?: LetterContent['moodboard'];
-  alwaysOpen?: boolean;
+  moodboard?: Invitation['moodboard'];
   /** On the first reading, opens chapter one by itself once all the cards have been on screen a moment. */
   autoOpenFirst?: boolean;
-  /** Different card contents for the same chapters (the groomsmen page). */
-  renderBody?: (chapter: LetterChapter) => ReactNode;
 }) {
   const [autoOpened, setAutoOpened] = useState(false);
   const touched = useRef(false);
@@ -257,7 +242,7 @@ export function ChaptersPage({
 
   useEffect(() => {
     const el = cards.current;
-    if (!autoOpenFirst || alwaysOpen || !el || typeof IntersectionObserver === 'undefined') return;
+    if (!autoOpenFirst || !el || typeof IntersectionObserver === 'undefined') return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -276,7 +261,7 @@ export function ChaptersPage({
       clearTimeout(timer);
       observer.disconnect();
     };
-  }, [autoOpenFirst, alwaysOpen]);
+  }, [autoOpenFirst]);
 
   return (
     <div className={styles.page}>
@@ -285,16 +270,13 @@ export function ChaptersPage({
           <ChapterCard
             key={c.id}
             chapter={c}
-            alwaysOpen={alwaysOpen}
-            body={renderBody?.(c)}
             autoOpen={i === 0 && autoOpened}
             onToggle={() => {
               touched.current = true;
             }}
           />
         ))}
-        {/* A link means nothing in a saved picture, so the download leaves it out. */}
-        {moodboard && !alwaysOpen && <Moodboard moodboard={moodboard} />}
+        {moodboard && <Moodboard moodboard={moodboard} />}
       </div>
     </div>
   );

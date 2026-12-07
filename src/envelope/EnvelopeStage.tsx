@@ -1,7 +1,6 @@
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { handwritingVars } from '../lib/handwriting';
-import { PawIcon } from '../letter/PawIcon';
 import { UnionStamp } from '../letter/UnionStamp';
 import {
   EnvelopeFrontArt,
@@ -33,7 +32,7 @@ type Controls = ReturnType<typeof animate>;
 
 /**
  * The animated half of the envelope: the flip, the seal, the opening. It loads in the background
- * while she types her PIN, so the PIN screen itself stays light and appears sooner.
+ * while the greeting is on screen, so the first screen stays light and appears sooner.
  */
 export default function EnvelopeStage({
   onOpened,
@@ -91,7 +90,7 @@ export default function EnvelopeStage({
     return c;
   }, []);
 
-  // The PIN was right: the envelope flies in from far away, stays face up for a few seconds (a tap
+  // The letter is here: the envelope flies in from far away, stays face up for a few seconds (a tap
   // moves on sooner), then turns over to show the seal. The flag keeps a cancelled run (React's
   // development mode starts effects twice) from touching the screen.
   const endHold = useRef<(() => void) | null>(null);
@@ -202,14 +201,6 @@ export default function EnvelopeStage({
                     <span className={styles.letterRule} />
                   </motion.div>
                   <PocketArt className={`${styles.fill} ${styles.zPocket}`} />
-                  {recipient.sealLine && (
-                    <motion.p
-                      className={`hand ${styles.sealedBy}`}
-                      style={{ opacity: sealOpacity }}
-                    >
-                      {recipient.sealLine} <PawIcon />
-                    </motion.p>
-                  )}
                   <motion.div className={styles.glowFront} style={{ opacity: glowFront }} />
                   <motion.div className={styles.flap} style={{ rotateX: flapRot, zIndex: flapZ }}>
                     <div className={`${styles.flapFace} ${styles.flapOuter}`}>

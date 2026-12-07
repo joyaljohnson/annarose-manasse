@@ -9,7 +9,7 @@ type LetterScrollProps = {
   autoAdvanceAfterMs?: number;
 };
 
-/** The letter as one continuous vertical scroll, with a thin reading-progress line. */
+/** The invitation as one continuous vertical scroll, with a thin reading-progress line. */
 export function LetterScroll({ pages, initialIndex = 0, autoAdvanceAfterMs }: LetterScrollProps) {
   const scroller = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
@@ -86,7 +86,7 @@ export function LetterScroll({ pages, initialIndex = 0, autoAdvanceAfterMs }: Le
       <div className={styles.progress} aria-hidden="true">
         <div className={styles.bar} ref={bar} />
       </div>
-      <div className={styles.scroller} ref={scroller} tabIndex={0} aria-label="Your letter">
+      <div className={styles.scroller} ref={scroller} tabIndex={0} aria-label="Your invitation">
         {pages.map((p, i) => (
           <section key={p.key} data-page={i} aria-label={p.label}>
             {p.node}

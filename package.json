@@ -1,5 +1,5 @@
 {
-  "name": "akeena-letters",
+  "name": "annarose-manasse-invitation",
   "version": "0.0.0",
   "directories": {
     "doc": "docs"
@@ -12,23 +12,20 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "preview": "vite preview",
-    "check:leaks": "node scripts/check-leaks.mjs",
-    "seed:build": "tsx scripts/build-seed.ts",
-    "guide:build": "tsx scripts/build-guide-seed.ts",
     "images:build": "node scripts/build-images.mjs",
     "ci:local": "bash scripts/ci-local.sh",
     "e2e": "playwright test",
-    "shots": "tsx scripts/screenshots.ts",
-    "art:build": "node scripts/process-art.mjs && node scripts/build-images.mjs"
+    "art:build": "node scripts/process-art.mjs && node scripts/build-images.mjs && npm run icons:build",
+    "icons:build": "node scripts/build-icons.mjs"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/joyaljohnson/akeena.git"
+    "url": "git+https://github.com/joyaljohnson/annarose-manasse.git"
   },
   "bugs": {
-    "url": "https://github.com/joyaljohnson/akeena/issues"
+    "url": "https://github.com/joyaljohnson/annarose-manasse/issues"
   },
-  "homepage": "https://github.com/joyaljohnson/akeena#readme",
+  "homepage": "https://github.com/joyaljohnson/annarose-manasse#readme",
   "dependencies": {
     "@fontsource/alex-brush": "^5.3.0",
     "@fontsource/allura": "^5.3.0",
@@ -46,9 +43,7 @@
     "@fontsource/playfair-display": "^5.3.0",
     "@fontsource/poppins": "^5.3.0",
     "@fontsource/sacramento": "^5.3.0",
-    "@supabase/supabase-js": "^2.118.0",
     "framer-motion": "^14.6.0",
-    "html-to-image": "^1.11.13",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.4",
@@ -56,7 +51,6 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
-    "@electric-sql/pglite": "^0.5.11",
     "@eslint/js": "^10.0.1",
     "@fontsource/josefin-sans": "^5.3.0",
     "@playwright/test": "^1.64.1",
@@ -66,7 +60,6 @@
     "@vitejs/plugin-react": "^6.1.2",
     "eslint": "^10.13.0",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "ffmpeg-static": "^5.3.0",
     "globals": "^17.13.0",
     "opentype.js": "^2.0.0",
     "prettier": "^3.9.10",

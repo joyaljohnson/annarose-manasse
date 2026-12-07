@@ -1,12 +1,10 @@
 import { useState, type ReactNode } from 'react';
-import { EnvelopeScene, type UnlockResult } from './EnvelopeScene';
+import { EnvelopeScene } from './EnvelopeScene';
 import type { Recipient } from './recipient';
 
 type EnvelopeGateProps = {
-  unlock: (pin: string) => Promise<UnlockResult>;
   fontId: string;
-  getRecipient: () => Recipient | null;
-  initialLockedUntil?: string;
+  recipient: Recipient;
   onOpened?: () => void;
   onSealTap?: () => void;
   /** Rendered after the envelope has opened. */
@@ -15,10 +13,8 @@ type EnvelopeGateProps = {
 
 /** Shows the envelope until it has opened, then hands over to the letter with a fade. */
 export function EnvelopeGate({
-  unlock,
   fontId,
-  getRecipient,
-  initialLockedUntil,
+  recipient,
   onOpened,
   onSealTap,
   children,
@@ -27,10 +23,8 @@ export function EnvelopeGate({
   if (!opened) {
     return (
       <EnvelopeScene
-        unlock={unlock}
         fontId={fontId}
-        getRecipient={getRecipient}
-        initialLockedUntil={initialLockedUntil}
+        recipient={recipient}
         onSealTap={onSealTap}
         onOpened={() => {
           setOpened(true);

@@ -17,7 +17,6 @@ const SKIP = new Set([
   'envelope-flap',
   'envelope-flap-inner',
   'flap-florals',
-  'wax-seal',
   'floral-corner',
   'paper-texture',
   'og-envelope',

@@ -1,55 +1,38 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { fillTemplate } from '../../lib/format';
-import type { LetterData } from '../../lib/letterTypes';
-import { CoverBackground } from '../CoverBackground';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import type { Invitation } from '../../lib/letterTypes';
+import { Flourish } from '../Flourish';
 import { PenCursor } from '../PenCursor';
 import { PenWriting } from '../PenWriting';
 import { penSchedule, splitGraphemes } from '../penTiming';
 import styles from './pages.module.css';
 
 type CoverPageProps = {
-  data: LetterData;
-  /** Write the note and sign-off out like a pen. Off for the picture download and for revisits. */
+  invitation: Invitation;
+  /** Write the couple's names out like a pen (first opening only). */
   write?: boolean;
-  /** Show the film behind the cover. Off for the picture download and the admin preview. */
-  showBackground?: boolean;
   /** Called once the writing has finished (or was skipped by a tap). */
   onWritten?: () => void;
 };
 
-const START_MS = 900; // let the letter finish fading in first
-const PAUSE_BEFORE_SIGNOFF_MS = 800;
+const START_MS = 900; // let the card finish fading in first
 
-export function CoverPage({
-  data,
-  write = false,
-  showBackground = false,
-  onWritten,
-}: CoverPageProps) {
-  const { content } = data;
+/** The front of the invitation card: the intro line, the couple's names and the invitation. */
+export function CoverPage({ invitation, write = false, onWritten }: CoverPageProps) {
   const [skipped, setSkipped] = useState(false);
   const [startedAt] = useState(() => performance.now());
   const innerRef = useRef<HTMLDivElement>(null);
-  const noteRef = useRef<HTMLParagraphElement>(null);
-  const signRef = useRef<HTMLParagraphElement>(null);
+  const namesRef = useRef<HTMLHeadingElement>(null);
   const animate = write && !skipped;
-  const headline = fillTemplate(content.cover.headlineTemplate, { name: data.name });
-  const signOff = `${content.bride.signOff}\n${content.bride.firstName}`;
+  const names = `${invitation.bride}\n&\n${invitation.groom}`;
 
   const plan = useMemo(() => {
-    const note = splitGraphemes(data.personalNote);
-    const sign = splitGraphemes(signOff);
-    const noteSchedule = penSchedule(note);
-    const signSchedule = penSchedule(sign, { perCharMs: 120, maxTotalMs: 5500 });
-    const signStart = START_MS + noteSchedule.totalMs + PAUSE_BEFORE_SIGNOFF_MS;
-    return { note, sign, noteSchedule, signSchedule, signStart };
-  }, [data.personalNote, signOff]);
+    const chars = splitGraphemes(names);
+    const schedule = penSchedule(chars, { perCharMs: 150, maxTotalMs: 4500 });
+    return { chars, schedule, endMs: START_MS + schedule.totalMs };
+  }, [names]);
 
   const penBlocks = useMemo(
-    () => [
-      { ref: noteRef, startMs: START_MS, schedule: plan.noteSchedule },
-      { ref: signRef, startMs: plan.signStart, schedule: plan.signSchedule },
-    ],
+    () => [{ ref: namesRef, startMs: START_MS, schedule: plan.schedule }],
     [plan],
   );
 
@@ -59,47 +42,35 @@ export function CoverPage({
       onWritten();
       return;
     }
-    const id = setTimeout(onWritten, plan.signStart + plan.signSchedule.totalMs);
+    const id = setTimeout(onWritten, plan.endMs);
     return () => clearTimeout(id);
   }, [write, skipped, onWritten, plan]);
 
+  // The invitation line appears once the names are written.
+  const after: CSSProperties | undefined = animate
+    ? { animationDelay: `${plan.endMs}ms` }
+    : undefined;
+
   return (
     <div className={styles.page}>
-      {showBackground && content.cover.background && (
-        <CoverBackground
-          videoUrl={content.cover.background.videoUrl}
-          posterUrl={content.cover.background.posterUrl}
-          veil={content.cover.background.veil !== false}
-        />
-      )}
-      {/* Tapping the cover while it is being written shows the finished text straight away. */}
+      {/* Tapping the card while it is being written shows the finished names straight away. */}
       <div
         ref={innerRef}
         className={`${styles.inner} ${styles.cover}`}
-        data-tone={
-          showBackground && content.cover.background?.textColour === 'white' ? 'white' : undefined
-        }
         onPointerDown={animate ? () => setSkipped(true) : undefined}
       >
         {animate && <PenCursor containerRef={innerRef} blocks={penBlocks} startedAt={startedAt} />}
-        <h1 className={`hand ${styles.headline} ${animate ? 'fade-in' : ''}`}>{headline}</h1>
-        <p ref={noteRef} className={`hand ${styles.note}`}>
+        <p className={`${styles.label} ${animate ? 'fade-in' : ''}`}>{invitation.cover.intro}</p>
+        <h1 ref={namesRef} className={`hand ${styles.names}`}>
           {animate ? (
-            <PenWriting chars={plan.note} schedule={plan.noteSchedule} startMs={START_MS} />
+            <PenWriting chars={plan.chars} schedule={plan.schedule} startMs={START_MS} />
           ) : (
-            data.personalNote
+            names
           )}
-        </p>
-        <p ref={signRef} className={`hand ${styles.signoff}`}>
-          {animate ? (
-            <PenWriting chars={plan.sign} schedule={plan.signSchedule} startMs={plan.signStart} />
-          ) : (
-            <>
-              {content.bride.signOff}
-              <br />
-              {content.bride.firstName}
-            </>
-          )}
+        </h1>
+        <Flourish className={`${styles.flourish} ${animate ? 'fade-in' : ''}`} />
+        <p className={`${styles.invite} ${animate ? 'fade-in' : ''}`} style={after}>
+          {invitation.cover.invite}
         </p>
       </div>
     </div>

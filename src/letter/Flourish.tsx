@@ -23,22 +23,3 @@ export function Flourish({ className }: FlourishProps) {
     </svg>
   );
 }
-
-/** A simple heart for the list of duties. */
-export function HeartBullet({ className }: FlourishProps) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 20 20"
-      width="18"
-      height="18"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path
-        d="M10 17.2 3.6 10.8C1.5 8.7 1.8 5.4 4.2 4.1c1.8-1 4-.4 5.8 1.7 1.8-2.1 4-2.7 5.8-1.7 2.4 1.3 2.7 4.6.6 6.7Z"
-        fill="currentColor"
-      />
-    </svg>
-  );
-}

@@ -2,8 +2,7 @@ import { defineConfig } from '@playwright/test';
 
 const PORT = 5199;
 
-// Tests run against the dev server with made-up Supabase settings; every network call to that
-// address is answered by the test itself, so nothing real is touched. Uses the installed Chrome.
+// Tests run against the dev server with the real invitation content. Uses the installed Chrome.
 export default defineConfig({
   testDir: './e2e',
   timeout: 60_000,
@@ -31,11 +30,8 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 60_000,
     env: {
-      VITE_SUPABASE_URL: 'https://e2e.supabase.test',
-      VITE_SUPABASE_ANON_KEY: 'sb_publishable_e2e',
       VITE_BASE_PATH: '/',
       VITE_SITE_URL: 'http://localhost',
-      VITE_USE_SAMPLE: '1',
     },
   },
 });

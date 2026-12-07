@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Runs the same steps as .github/workflows/deploy.yml with every gitignored private file hidden,
-# so a missing fixture or env file fails here instead of silently breaking the deploy.
+# Runs the same steps as .github/workflows/deploy.yml with local-only files hidden, so anything
+# the build secretly depends on fails here instead of silently breaking the deploy.
 # Run: npm run ci:local
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
 HIDE="$(mktemp -d)"
-PRIVATE=(src/dev-fixture supabase/seed.private.sql supabase/guide.private.sql public/dev-media .env.local .env letter-content.md dist)
+PRIVATE=(.env.local .env dist)
 
 restore() {
   for p in "${PRIVATE[@]}"; do
@@ -24,5 +24,5 @@ fail=0
 run() { echo "--- $*"; "$@" || { echo "FAILED: $*"; fail=1; return 1; }; }
 
 run npm run typecheck && run npm run lint && run npm test && \
-  VITE_BASE_PATH=/akeena/ VITE_SITE_URL=https://example.test/akeena run npm run build
+  VITE_BASE_PATH=/annarose-manasse/ VITE_SITE_URL=https://example.test/annarose-manasse run npm run build
 exit $fail

@@ -1,5 +1,3 @@
-const IST = 'Asia/Kolkata';
-
 /** "2026-12-25" -> "Friday, 25 December 2026". Date-only values are read as UTC so no zone shift. */
 export function formatEventDate(isoDate: string): string {
   const d = new Date(`${isoDate}T00:00:00Z`);
@@ -35,27 +33,6 @@ export function formatEventTime(time: string): string {
 export function describeEventTime(time: string | null, timeNote?: string): string {
   if (time) return timeNote ? `${formatEventTime(time)} · ${timeNote}` : formatEventTime(time);
   return timeNote ?? 'Time to be confirmed';
-}
-
-/** UTC instant -> "3 Nov 2026, 3:05 pm" in Asia/Kolkata. */
-export function formatSignedAt(iso: string): string {
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-    hour12: true,
-    timeZone: IST,
-  }).formatToParts(new Date(iso));
-  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
-  const period = get('dayPeriod').toLowerCase();
-  return `${get('day')} ${get('month')} ${get('year')}, ${get('hour')}:${get('minute')} ${period}`;
-}
-
-/** Replaces {placeholders}; unknown placeholders are left untouched. */
-export function fillTemplate(template: string, values: Record<string, string>): string {
-  return template.replace(/\{(\w+)\}/g, (m, key: string) => values[key] ?? m);
 }
 
 const NUMBER_WORDS = [

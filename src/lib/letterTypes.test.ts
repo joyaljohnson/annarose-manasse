@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { letterContentSchema } from './letterTypes';
+import { invitation } from '../content/invitation';
+import { HANDWRITING_FONTS } from './handwriting';
+import { coupleNames, invitationSchema } from './letterTypes';
 
 const base = {
-  bride: { firstName: 'A', signOff: 'With love,' },
-  cover: { headlineTemplate: '{name}' },
-  duties: { title: 'Duties', items: ['x'] },
+  bride: 'A',
+  groom: 'B',
+  fontId: 'parisienne',
+  cover: { intro: 'Together', invite: 'Come' },
   chapters: [
     {
       id: 'c1',
@@ -18,22 +21,34 @@ const base = {
       dressCode: 'd',
     },
   ],
-  closingQuote: 'q',
-  acceptance: { question: 'Q', yesLabel: 'Y' },
-  oath: 'o',
 };
 
-describe('letterContentSchema', () => {
+describe('invitationSchema', () => {
   it('accepts valid content with a null time', () => {
-    expect(letterContentSchema.safeParse(base).success).toBe(true);
+    expect(invitationSchema.safeParse(base).success).toBe(true);
   });
 
-  it('rejects an unknown theme and bad dates', () => {
+  it('rejects an unknown theme, bad dates and missing names', () => {
     const bad = structuredClone(base);
     bad.chapters[0]!.theme = 'neon';
-    expect(letterContentSchema.safeParse(bad).success).toBe(false);
+    expect(invitationSchema.safeParse(bad).success).toBe(false);
     const badDate = structuredClone(base);
     badDate.chapters[0]!.events[0]!.date = '25/12/2026';
-    expect(letterContentSchema.safeParse(badDate).success).toBe(false);
+    expect(invitationSchema.safeParse(badDate).success).toBe(false);
+    expect(invitationSchema.safeParse({ ...base, groom: '' }).success).toBe(false);
+  });
+});
+
+describe('the invitation content', () => {
+  it('is valid, with a known handwriting font and unique card ids', () => {
+    const parsed = invitationSchema.safeParse(invitation);
+    expect(parsed.error?.issues ?? []).toEqual([]);
+    expect(HANDWRITING_FONTS.some((f) => f.id === invitation.fontId)).toBe(true);
+    const ids = invitation.chapters.map((c) => c.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('names the couple', () => {
+    expect(coupleNames(invitation)).toBe('Annarose & Manasse');
   });
 });

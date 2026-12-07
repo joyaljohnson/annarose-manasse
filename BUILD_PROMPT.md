@@ -1,4 +1,8 @@
-# Build Prompt — "Will You Be My Bridesmaid?" Letters for Akeena Paul
+# Build Prompt — "Will You Be My Bridesmaid?" Letters for Annarose & Manasse
+
+> **History only.** This was the spec for an earlier project: personal bridesmaid letters with a
+> database, signing and downloads. The site is now one public **wedding invitation** with no
+> backend. `CLAUDE.md` describes what it is today; read this file only for design background.
 
 > Paste this file into Claude Code (or keep it in the repo root and say: "Read BUILD_PROMPT.md and start Phase 0").
 > Private letter content (names, venues, map links) lives in `letter-content.md`, which must be **gitignored** and never committed.
@@ -19,13 +23,13 @@
 
 ## 1. What we're building
 
-A mobile-first web app that lets **Akeena Paul** (the bride) send each of her bridesmaids a private, beautifully designed "Will you be my bridesmaid?" letter.
+A mobile-first web app that lets **Annarose & Manasse** (the couple) send each of their bridesmaids a private, beautifully designed "Will you be my bridesmaid?" letter.
 
-- Akeena writes one shared letter (duties, four event "chapters", closing quote, oath) **once**.
+- Annarose & Manasse writes one shared letter (duties, four event "chapters", closing quote, oath) **once**.
 - For each bridesmaid she adds a **name**, a **personal note**, a **4-digit PIN**, and optionally a **handwriting font** (or uses the default).
-- Each bridesmaid gets a **unique private link**. Akeena sends the link and PIN on WhatsApp.
+- Each bridesmaid gets a **unique private link**. Annarose & Manasse sends the link and PIN on WhatsApp.
 - The bridesmaid opens the link → enters her PIN → an **envelope opens** → she reads a swipeable letter booklet → taps **"Yes, I do!"**, swears the oath, **types her name to sign** → an official stamp lands beside her signature with a timestamp → she **downloads the entire signed letter as an image**.
-- Akeena sees a dashboard: not opened / opened / ✅ "Signed by Riya · 3 Nov 2026".
+- Annarose & Manasse sees a dashboard: not opened / opened / ✅ "Signed by Riya · 3 Nov 2026".
 - There is **no "No" option**. This is a celebration.
 
 Audience reality: bridesmaids open this from a **WhatsApp link on their phone**, often on mobile data in Kerala, India. Design, performance and download behaviour must be tuned for that first.
@@ -65,7 +69,7 @@ The repo is **public** (free GitHub Pages), so all protection lives in Supabase.
 2. **No letter content, name, venue or map link leaves the database until the correct PIN is verified.** The pre-PIN screen shows only a generic envelope ("A letter for you").
 3. **Unguessable links**: each bridesmaid has a `token` of at least 128 bits of randomness, URL-safe, generated in the database.
 4. **PIN brute-force protection**: 5 wrong attempts → link locked for 15 minutes (stored server-side per token). Error messages are generic: never reveal whether a token exists.
-5. **Admin access** is via Supabase Auth email + password. **Public sign-ups disabled.** Admin rights come from an `admins` allowlist table (Akeena and Jo). All admin table policies check membership of that table.
+5. **Admin access** is via Supabase Auth email + password. **Public sign-ups disabled.** Admin rights come from an `admins` allowlist table (Annarose & Manasse and Jo). All admin table policies check membership of that table.
 6. **Signed letters are frozen**: at signing, a full snapshot of the content she saw is stored. Later edits to the shared letter never change a signed letter.
 7. **No private data in the repo**: seed content goes in a gitignored `supabase/seed.private.sql` generated from `letter-content.md`, or is entered via the admin UI.
 8. `index.html` includes `<meta name="robots" content="noindex,nofollow">`, and `robots.txt` disallows all.
@@ -107,7 +111,7 @@ bridesmaids
   signed_snapshot jsonb NULL            -- full rendered content at signing time
 ```
 
-**PIN storage note:** the PIN is stored readable *only* to admins (RLS) so Akeena can re-copy the invite message later. Anon can never read the table. If you believe hashing (pgcrypto `crypt`) with a "reset PIN" flow is meaningfully better here, raise it in your plan and explain the UX trade-off.
+**PIN storage note:** the PIN is stored readable *only* to admins (RLS) so Annarose & Manasse can re-copy the invite message later. Anon can never read the table. If you believe hashing (pgcrypto `crypt`) with a "reset PIN" flow is meaningfully better here, raise it in your plan and explain the UX trade-off.
 
 **Triggers / constraints:**
 - `pin` must match `^\d{4}$`.
@@ -118,7 +122,7 @@ bridesmaids
 
 ```ts
 type LetterContent = {
-  bride: { firstName: string; signOff: string };          // "Akeena", "With love,"
+  bride: { firstName: string; signOff: string };          // "Annarose & Manasse", "With love,"
   cover: { headlineTemplate: string };                     // "{name}, would you be my bridesmaid?"
   duties: { title: string; items: string[] };
   chapters: Array<{
@@ -189,7 +193,7 @@ The letter is paper: **force a light appearance**; don't implement dark mode for
 - **Display / headings**: Cormorant Garamond (incl. italic), self-hosted.
 - **Small caps labels** (chapter numbers, "DETAILS", "VIBE", "THE COLOUR"): Cinzel or Cormorant SC, letter-spaced. It should echo Jo's stamp.
 - **Body**: Cormorant Garamond at a comfortable mobile size (≥18px), or EB Garamond if legibility needs it. Justify your choice.
-- **Handwriting font** (Akeena's choice; one default plus optional per-bridesmaid override) applies to: the cover greeting with the bridesmaid's name, the personal note, "With love, Akeena", and the bridesmaid's **live signature**.
+- **Handwriting font** (Annarose & Manasse's choice; one default plus optional per-bridesmaid override) applies to: the cover greeting with the bridesmaid's name, the personal note, "With love, Annarose & Manasse", and the bridesmaid's **live signature**.
   Offer these options (all OFL/Apache, self-hosted): Great Vibes, Parisienne, Allura, Pinyon Script, Alex Brush, Sacramento, Dancing Script, Homemade Apple. Each option previews **in its own font** in the admin picker.
 - Every handwriting font needs a sensible size/line-height tuning map, since script fonts vary wildly in x-height. The note must stay readable at 360px width.
 
@@ -215,11 +219,11 @@ Placements:
 ## 7. Bridesmaid experience (route `#/l/:token`)
 
 ### 7.1 Screens and flow
-1. **Envelope front + PIN**: envelope front art, stamp top-right, "A letter for you" in handwriting font (generic, no name), and a 4-digit PIN entry (4 boxes, numeric keypad via `inputmode="numeric"`, auto-advance, paste support, auto-submit on 4th digit). Wrong PIN: a gentle shake and "That's not quite it, try again" with attempts left. Locked: "Too many tries. Try again in X minutes, or message Akeena."
+1. **Envelope front + PIN**: envelope front art, stamp top-right, "A letter for you" in handwriting font (generic, no name), and a 4-digit PIN entry (4 boxes, numeric keypad via `inputmode="numeric"`, auto-advance, paste support, auto-submit on 4th digit). Wrong PIN: a gentle shake and "That's not quite it, try again" with attempts left. Locked: "Too many tries. Try again in X minutes, or message Annarose & Manasse."
 2. **Envelope back**: after a correct PIN the envelope flips to the back: floral cluster on the flap and the **peony wax seal**. Prompt: "Tap the seal to open".
 3. **Reveal animation** (the signature moment, so make it beautiful): the seal lifts and cracks or fades, the flap rotates open (3D, `perspective`), a warm **glow spills from inside**, and the letter slides up out of the envelope into the booklet. About 2.5–3.5s total, skippable by tap. Reduced motion: a simple crossfade.
 4. **Booklet**: horizontally swipeable pages (pointer and touch swipe, prev/next buttons, ← → keys, page dots, "1 / 8" indicator). Pages:
-   1. **Cover**: "{Name}, would you be my bridesmaid?" (handwriting), personal note (handwriting), "With love, / Akeena" (handwriting), floral corner art.
+   1. **Cover**: "{Name}, would you be my bridesmaid?" (handwriting), personal note (handwriting), "With love, / Annarose & Manasse" (handwriting), floral corner art.
    2. **Duties**: title "Duties" with a playful flourish; each duty as an elegant list item with small floral bullets.
    3–6. **Chapters 1–4**: chapter number in small caps ("CHAPTER ONE"), title in display serif, then sections **Details** (date with weekday, time, venue for each event, each venue with a **"Get directions"** button → `mapsUrl` in a new tab, `rel="noopener"`), **Vibe**, **The colour** (+ "I'll send you pictures" note styled as a little handwritten aside). Themed per §6.4.
    7. **Closing quote**: large, centred, display italic.
@@ -234,13 +238,13 @@ Placements:
 5. The signature is final: no editing, no unsign.
 
 ### 7.3 Error and edge states (all designed, never raw errors)
-Invalid or inactive link ("This letter isn't available. Please reach out to Akeena."), locked, offline/network failure (retry button, PIN kept), Supabase slow (skeleton on paper), refresh mid-flow (resume from the booklet using the session PIN), double-tap sign (idempotent), very long names (wrap gracefully), emoji in names/notes, a font failing to load (serif fallback, and still allow export once loaded), no JavaScript (simple `<noscript>` note).
+Invalid or inactive link ("This letter isn't available. Please reach out to Annarose & Manasse."), locked, offline/network failure (retry button, PIN kept), Supabase slow (skeleton on paper), refresh mid-flow (resume from the booklet using the session PIN), double-tap sign (idempotent), very long names (wrap gracefully), emoji in names/notes, a font failing to load (serif fallback, and still allow export once loaded), no JavaScript (simple `<noscript>` note).
 
 ---
 
 ## 8. Admin experience (route `#/admin`, lazy-loaded chunk)
 
-Login: email + password (Supabase Auth). Non-admins see "No access". Session persists. Admin UI is mobile-friendly too (Akeena may manage it from her phone) but can be denser than the letter.
+Login: email + password (Supabase Auth). Non-admins see "No access". Session persists. Admin UI is mobile-friendly too (Annarose & Manasse may manage it from her phone) but can be denser than the letter.
 
 ### 8.1 Dashboard (landing)
 - Progress header: "4 of 6 signed".
@@ -274,14 +278,14 @@ Placeholders: `{name}`, `{link}`, `{pin}`. The link format is `https://<pages-do
 
 ## 9. Download: the entire signed letter as one image
 
-Requirement: the bridesmaid (after signing) and Akeena (for any signed letter) can download **the entire signed letter as a single PNG**.
+Requirement: the bridesmaid (after signing) and Annarose & Manasse (for any signed letter) can download **the entire signed letter as a single PNG**.
 
 Implementation requirements:
 1. A dedicated **`<ExportLetter />`** layout, separate from the interactive booklet: all pages stacked vertically in order (cover → duties → 4 chapters → quote → acceptance with signature, stamp and timestamp), fixed width **1080 CSS px**, no animations, no buttons ("Get directions" becomes a small venue-name line), rendered off-screen.
 2. Before capture: `await document.fonts.ready`, explicitly `document.fonts.load()` the chosen handwriting font and all heading fonts, and `await img.decode()` for every image.
 3. **Canvas size safety**: compute `pixelRatio` so total pixels stay **≤ 16,000,000** (iOS Safari limit). Prefer quality within that limit.
 4. **Safari workaround**: run `toPng` once to warm up (images/fonts), then capture for real. Verify both outputs are identical on iOS.
-5. Filename: `Akeena-bridesmaid-letter-{Name}.png` (sanitised).
+5. Filename: `Annarose-Manasse-bridesmaid-letter-{Name}.png` (sanitised).
 6. Delivery fallbacks, in order:
    1. `navigator.canShare({ files })` → `navigator.share` (best on iOS/Android; lets her save to Photos or send on).
    2. `<a download>` blob link.
@@ -382,9 +386,9 @@ Auth, dashboard with statuses, add/edit bridesmaid with live preview, shared let
 Run all tests, Lighthouse, accessibility pass, `docs/QA.md` checklist, fix everything found. Final screenshots of every screen at 390px.
 
 **Phase 8: Extras (only after I confirm v1 is perfect)**
-- Optional background music toggle (off by default; Akeena supplies a licensed track).
+- Optional background music toggle (off by default; Annarose & Manasse supplies a licensed track).
 - Chapter photo slots for the dress-code inspiration pictures (private Supabase Storage bucket, served via signed URLs returned only by the PIN-verified RPC).
-- "My bridal party" collage export for Akeena combining all signed acceptance pages.
+- "My bridal party" collage export for Annarose & Manasse combining all signed acceptance pages.
 - Faint stamp watermark on Chapter 4.
 
 ---
