@@ -2,9 +2,7 @@ import type { Invitation } from '../lib/letterTypes';
 
 // The wedding invitation, shown to every guest at the site's home page.
 // The repository is public, so everything here is public too.
-//
-// TODO before sharing: every event below is a PLACEHOLDER (dates, times, venues, map links,
-// vibe and dress code). Replace them with the real details. `npm test` checks this file.
+// `npm test` checks this file.
 
 export const invitation: Invitation = {
   bride: 'Annarose',
@@ -16,56 +14,86 @@ export const invitation: Invitation = {
   },
   chapters: [
     {
-      id: 'betrothal',
+      id: 'ch1',
       number: 1,
-      title: 'The Betrothal',
+      title: 'Maduram vepp',
       theme: 'pearl',
-      icon: 'ring',
       events: [
         {
-          date: '2027-01-02',
-          time: '17:00',
-          venueName: 'Venue to be announced',
-          mapsUrl: 'https://maps.google.com/',
+          date: '2026-12-25',
+          time: '18:30',
+          venueName: 'My sweet home',
+          mapsUrl: 'https://maps.app.goo.gl/W6GQpP2basVFxs9aA',
         },
       ],
-      vibe: 'Warm and intimate',
+      vibe: 'Intimate, cultural & sweet beginnings. Family blessing, laughter & shared joy',
       dressCode: 'Shades of white',
     },
     {
-      id: 'wedding',
+      id: 'ch2',
       number: 2,
-      title: 'The Wedding',
+      title: 'Betrothal',
       theme: 'jewel',
-      icon: 'bible',
       events: [
         {
-          label: 'Holy Matrimony',
-          date: '2027-01-09',
-          time: '11:00',
-          venueName: 'Church to be announced',
-          mapsUrl: 'https://maps.google.com/',
+          label: 'Ceremony',
+          date: '2026-12-27',
+          time: '15:00',
+          venueName: "St. Antony's Church, Ayroor",
+          mapsUrl: 'https://maps.app.goo.gl/9pLsiWZ1MvfzBZc27',
+        },
+        {
+          label: 'Evening',
+          date: '2026-12-27',
+          time: '19:00',
+          venueName: 'Adlux International Convention Centre, Karukutty',
+          mapsUrl: 'https://maps.app.goo.gl/KbvpFx7PzDj17QhKA',
         },
       ],
-      vibe: 'Faith and forever',
-      dressCode: 'Any bright colour except red',
+      vibe: 'Rich and traditional',
+      dressCode:
+        'Any bright colours other than red (silk, Banarasi, chikankari saree, churidar or any traditional wear)',
     },
     {
-      id: 'reception',
+      id: 'ch3',
       number: 3,
-      title: 'The Reception',
+      title: 'English Ceremony & Evening Revelry',
       theme: 'gold',
-      icon: 'sunset',
       events: [
         {
-          date: '2027-01-09',
-          time: '18:30',
-          venueName: 'Venue to be announced',
-          mapsUrl: 'https://maps.google.com/',
+          date: '2027-01-04',
+          time: '16:00',
+          venueName: 'Riveria Portico, Manjaly',
+          mapsUrl: 'https://maps.app.goo.gl/DFafWHWf9P5ja4RQA',
         },
       ],
-      vibe: 'An evening of celebration',
-      dressCode: 'Shades of gold',
+      vibe: 'Outdoor romance, sunset vows and midnight beats',
+      dressCode: 'Shades of golden',
+    },
+    {
+      id: 'ch4',
+      number: 4,
+      title: 'The Church Wedding',
+      theme: 'pastel-metallic',
+      events: [
+        {
+          label: 'Blessing',
+          date: '2027-01-06',
+          time: null,
+          venueName: 'St. Thomas Forane Church, Ambazhakad',
+          mapsUrl: 'https://maps.app.goo.gl/z1o2FkyqUTpKjG6S7',
+        },
+        {
+          label: 'Evening function',
+          date: '2027-01-06',
+          time: null,
+          timeNote: 'Evening function',
+          venueName: 'Parekkat Exhibition and Convention Centre, Mala',
+          mapsUrl: 'https://maps.app.goo.gl/GMe3dNhPF2bUtpBZ6',
+        },
+      ],
+      vibe: 'Faith, love and forever',
+      dressCode: 'Pastel metallic tissue silk saree',
     },
   ],
 };
