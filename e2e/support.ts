@@ -3,8 +3,11 @@ import { invitation } from '../src/content/invitation';
 
 export { invitation };
 
-/** The couple's names as the card's heading reads them. */
-export const NAMES = new RegExp(`${invitation.bride}\\s*&\\s*${invitation.groom}`);
+const brideName = invitation.brideDetails?.fullName ?? invitation.bride;
+const groomName = invitation.groomDetails?.fullName ?? invitation.groom;
+
+/** The couple's names as the card's heading reads them (a family line may sit between). */
+export const NAMES = new RegExp(`${brideName}[\\s\\S]*&\\s*${groomName}`);
 
 /** Opens the site, waits for the envelope to turn over and taps the seal. */
 export async function openInvitation(page: Page) {

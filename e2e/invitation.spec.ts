@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test';
 import { formatEventDate } from '../src/lib/format';
 import { invitation, NAMES, noSideScroll, openInvitation } from './support';
 
-const first = invitation.chapters[0]!;
 const scroller = (page: import('@playwright/test').Page) => page.getByLabel('Your invitation');
 
 test('the greeting, then the envelope with the couple’s names, then the seal', async ({ page }) => {
@@ -31,29 +30,47 @@ test('tapping the envelope front turns it over without waiting', async ({ page }
   });
 });
 
-test('the invitation card and its event cards @responsive', async ({ page }) => {
+test('the invitation card, its event cards and the closing note @responsive', async ({ page }) => {
   await openInvitation(page);
+  await expect(page.getByText(invitation.cover.verse.text)).toBeVisible();
+  await expect(page.getByText(invitation.cover.verse.reference)).toBeVisible();
   await expect(page.getByText(invitation.cover.intro)).toBeVisible();
   await expect(page.getByText(invitation.cover.invite)).toBeAttached();
+  for (const person of [invitation.brideDetails, invitation.groomDetails]) {
+    for (const line of [person?.parents, person?.home]) {
+      if (line) await expect(page.getByText(line)).toBeVisible();
+    }
+  }
 
-  // No letter, signing, download or music is left anywhere.
+  // No letter, signing, download or music is left anywhere, and nothing to open or close.
   for (const gone of [/Yes, I do/, /I swear/, /Seal it/, /Download/, /Sound|Music/]) {
     await expect(page.getByRole('button', { name: gone })).toHaveCount(0);
   }
+  await expect(page.locator('[aria-expanded]')).toHaveCount(0);
   await expect(page.locator('video, audio')).toHaveCount(0);
+  await expect(page.getByText(/^(Vibe|The colour)$/)).toHaveCount(0);
 
-  // One card per event, closed at first, opening on tap with the date and a map link.
-  const cards = page.getByRole('button', { name: /Chapter (One|Two|Three|Four)/ });
-  await expect(cards).toHaveCount(invitation.chapters.length);
-  const card = page.getByRole('button', { name: new RegExp(first.title) });
-  await card.scrollIntoViewIfNeeded();
-  await expect(card).toHaveAttribute('aria-expanded', 'false');
-  await card.click();
-  await expect(card).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.getByText(formatEventDate(first.events[0]!.date))).toBeVisible();
-  await expect(
-    page.getByRole('link', { name: new RegExp(first.events[0]!.venueName) }).first(),
-  ).toHaveAttribute('href', first.events[0]!.mapsUrl);
+  // One card per event, each showing its dates and map links straight away.
+  await expect(page.getByRole('article')).toHaveCount(invitation.chapters.length);
+  for (const chapter of invitation.chapters) {
+    const card = page.getByRole('article', { name: chapter.title });
+    await expect(card.getByRole('heading', { level: 2, name: chapter.title })).toBeAttached();
+    for (const e of chapter.events) {
+      await expect(card.getByText(formatEventDate(e.date)).first()).toBeAttached();
+      await expect(
+        card.getByRole('link', { name: new RegExp(e.venueName.replace(/[.()]/g, '\\$&')) }),
+      ).toHaveAttribute('href', e.mapsUrl);
+    }
+  }
+  const lastCard = page.getByRole('article').last();
+  await lastCard.scrollIntoViewIfNeeded();
+  await expect(lastCard).toBeInViewport();
+
+  // The closing note, signed with the couple's names.
+  const note = page.getByText(invitation.closing.note);
+  await note.scrollIntoViewIfNeeded();
+  await expect(note).toBeVisible();
+  await expect(page.getByText(invitation.closing.signoff)).toBeVisible();
 
   expect(await noSideScroll(page)).toBe(false);
 });
@@ -66,7 +83,7 @@ test('the names are written out like a pen, and a tap finishes them', async ({ p
   expect(lastClip).not.toBe('none');
   await expect(page.locator('[data-pen-cursor] svg')).toBeVisible();
   // Screen readers get the whole names from the start.
-  await expect(page.locator('h1 .sr-only')).toBeAttached();
+  await expect(page.locator('h1 .sr-only')).toHaveCount(2);
   await page.getByRole('heading', { level: 1 }).click();
   await expect(letters).toHaveCount(0);
   await expect(page.locator('[data-pen-cursor]')).toHaveCount(0);
@@ -83,23 +100,13 @@ test('a refresh goes straight back to the card without the envelope or the writi
   await expect(page.locator('h1 span[class*="char"]')).toHaveCount(0);
 });
 
-test('after the names are written the card scrolls on to the events, and chapter one opens', async ({
-  page,
-}) => {
+test('after the names are written the card scrolls on to the events', async ({ page }) => {
   await openInvitation(page);
   expect(await scroller(page).evaluate((el) => el.scrollTop)).toBeLessThan(10);
   await expect
     .poll(() => scroller(page).evaluate((el) => el.scrollTop), { timeout: 20_000 })
     .toBeGreaterThan(200);
-  await expect(page.getByRole('button', { name: /Chapter One/ })).toHaveAttribute(
-    'aria-expanded',
-    'true',
-    { timeout: 10_000 },
-  );
-  await expect(page.getByRole('button', { name: /Chapter Two/ })).toHaveAttribute(
-    'aria-expanded',
-    'false',
-  );
+  await expect(page.getByRole('article').first()).toBeInViewport();
 });
 
 test('reading yourself cancels the automatic scroll', async ({ page }) => {
@@ -147,10 +154,7 @@ test('the whole journey runs without a single console error or warning', async (
   });
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
   await openInvitation(page);
-  for (const card of await page.getByRole('button', { name: /Chapter/ }).all()) {
-    await card.scrollIntoViewIfNeeded();
-    await card.click();
-  }
+  await page.getByText(invitation.closing.note).scrollIntoViewIfNeeded();
   await page.reload();
   await expect(page.getByRole('heading', { level: 1, name: NAMES })).toBeVisible();
   expect(problems).toEqual([]);

@@ -1,11 +1,4 @@
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
-import {
-  chapterLabel,
-  describeEventTime,
-  formatEventDate,
-  formatEventDateShort,
-} from '../../lib/format';
+import { chapterLabel, describeEventTime, formatEventDate } from '../../lib/format';
 import type { Invitation, LetterChapter } from '../../lib/letterTypes';
 import { ChapterIcon, DEFAULT_ICON_FOR_THEME } from '../ChapterIcon';
 import styles from './pages.module.css';
@@ -25,57 +18,11 @@ function PinIcon({ className }: { className?: string }) {
   );
 }
 
-type Swatch = NonNullable<LetterChapter['swatches']>[number];
-
-/** Built-in colours for the themes that have a named colour (ten shades each). */
-const THEME_SWATCHES: Partial<Record<LetterChapter['theme'], readonly Swatch[]>> = {
-  pearl: [
-    { name: 'White', hex: '#FFFFFF' },
-    { name: 'Snow', hex: '#FFFAFA' },
-    { name: 'Ivory', hex: '#FFFFF0' },
-    { name: 'Pearl', hex: '#FAF8F2' },
-    { name: 'Cream', hex: '#FDF5E6' },
-    { name: 'Chalk', hex: '#F5F2EA' },
-    { name: 'Eggshell', hex: '#F0EAD6' },
-    { name: 'Linen', hex: '#EEE8DA' },
-    { name: 'Bone', hex: '#E9E4D4' },
-    { name: 'Oyster', hex: '#E3DDCB' },
-  ],
-  gold: [
-    { name: 'Champagne', hex: '#F7E7CE' },
-    { name: 'Pale gold', hex: '#EBCF9E' },
-    { name: 'Sunlit gold', hex: '#E8C86D' },
-    { name: 'Honey gold', hex: '#DDB668' },
-    { name: 'Classic gold', hex: '#D4AF37' },
-    { name: 'Rich gold', hex: '#C9A24E' },
-    { name: 'Antique gold', hex: '#B8925A' },
-    { name: 'Burnished gold', hex: '#A67C2E' },
-    { name: 'Bronze gold', hex: '#8F6A22' },
-    { name: 'Old gold', hex: '#7A5A1C' },
-  ],
-};
-
-export function Swatches({ colours, label }: { colours: readonly Swatch[]; label: string }) {
-  return (
-    <ul className={styles.swatches} aria-label={`Colour palette: ${label}`}>
-      {colours.map((c) => (
-        <li key={c.hex + (c.name ?? '')} className={styles.swatch}>
-          <span className={styles.chip} style={{ background: c.hex }} aria-hidden="true" />
-          <span>{c.name ?? c.hex}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 /** Dates, times and venues. */
-export function EventsSection({ chapter }: { chapter: LetterChapter }) {
+function EventList({ chapter }: { chapter: LetterChapter }) {
   const many = chapter.events.length > 1;
   return (
-    <section className={styles.section} aria-labelledby={`${chapter.id}-details`}>
-      <h3 id={`${chapter.id}-details`} className={styles.label}>
-        Details
-      </h3>
+    <div className={styles.cardInner}>
       {chapter.events.map((e) => (
         <div key={`${e.date}-${e.venueName}`} className={styles.event}>
           {many && e.label && <span className={styles.eventLabel}>{e.label}</span>}
@@ -93,111 +40,28 @@ export function EventsSection({ chapter }: { chapter: LetterChapter }) {
           </a>
         </div>
       ))}
-    </section>
-  );
-}
-
-export function VibeSection({ chapter }: { chapter: LetterChapter }) {
-  return (
-    <section className={styles.section} aria-labelledby={`${chapter.id}-vibe`}>
-      <h3 id={`${chapter.id}-vibe`} className={styles.label}>
-        Vibe
-      </h3>
-      <p className={styles.body}>{chapter.vibe}</p>
-    </section>
-  );
-}
-
-function ChapterDetails({ chapter }: { chapter: LetterChapter }) {
-  return (
-    <div className={styles.cardInner}>
-      <hr className={styles.rule} />
-      <EventsSection chapter={chapter} />
-      <VibeSection chapter={chapter} />
-
-      <section className={styles.section} aria-labelledby={`${chapter.id}-colour`}>
-        <h3 id={`${chapter.id}-colour`} className={styles.label}>
-          The colour
-        </h3>
-        <p className={styles.body}>{chapter.dressCode}</p>
-        {(() => {
-          const colours = chapter.swatches ?? THEME_SWATCHES[chapter.theme];
-          return colours && colours.length > 0 ? (
-            <Swatches colours={colours} label={chapter.dressCode} />
-          ) : null;
-        })()}
-        {chapter.dressCodeNote && <p className={`hand ${styles.aside}`}>{chapter.dressCodeNote}</p>}
-      </section>
     </div>
   );
 }
 
-type ChapterCardProps = {
-  chapter: LetterChapter;
-  defaultOpen?: boolean;
-  /** Opens the card on its own when this turns true (until the reader has opened one). */
-  autoOpen?: boolean;
-  onToggle?: () => void;
-};
-
-export function ChapterCard({
-  chapter,
-  defaultOpen = false,
-  autoOpen = false,
-  onToggle,
-}: ChapterCardProps) {
-  const [open, setOpen] = useState(defaultOpen);
-  const [seenAuto, setSeenAuto] = useState(false);
-  if (autoOpen !== seenAuto) {
-    setSeenAuto(autoOpen);
-    if (autoOpen) setOpen(true);
-  }
-  const reduce = useReducedMotion();
-  const expanded = open;
-  const dates = [...new Set(chapter.events.map((e) => formatEventDateShort(e.date)))].join(' · ');
-  const bodyId = `${chapter.id}-body`;
-
-  const head = (
-    <>
-      <ChapterIcon name={chapter.icon ?? DEFAULT_ICON_FOR_THEME[chapter.theme]} open={expanded} />
-      <span>
-        <span className={styles.label}>{chapterLabel(chapter.number)}</span>
-        <span className={styles.cardTitle} role="heading" aria-level={2}>
-          {chapter.title}
-        </span>
-        <span className={styles.cardDate}>{dates}</span>
-      </span>
-    </>
-  );
-
+/** One event: its icon and name, then when and where. */
+export function ChapterCard({ chapter }: { chapter: LetterChapter }) {
   return (
-    <article className={styles.card} data-theme={chapter.theme}>
-      <button
-        type="button"
-        className={styles.cardHead}
-        aria-expanded={expanded}
-        aria-controls={bodyId}
-        onClick={() => {
-          onToggle?.();
-          setOpen((o) => !o);
-        }}
-      >
-        {head}
-      </button>
-      <AnimatePresence initial={false}>
-        {expanded && (
-          <motion.div
-            id={bodyId}
-            className={styles.cardBody}
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: reduce ? 0 : 0.38, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <ChapterDetails chapter={chapter} />
-          </motion.div>
-        )}
-      </AnimatePresence>
+    <article
+      className={styles.card}
+      data-theme={chapter.theme}
+      aria-labelledby={`${chapter.id}-title`}
+    >
+      <div className={styles.cardHead}>
+        <ChapterIcon name={chapter.icon ?? DEFAULT_ICON_FOR_THEME[chapter.theme]} open />
+        <span>
+          <span className={styles.label}>{chapterLabel(chapter.number)}</span>
+          <h2 id={`${chapter.id}-title`} className={styles.cardTitle}>
+            {chapter.title}
+          </h2>
+        </span>
+      </div>
+      <EventList chapter={chapter} />
     </article>
   );
 }
@@ -229,52 +93,15 @@ export function Moodboard({ moodboard }: { moodboard: NonNullable<Invitation['mo
 export function ChaptersPage({
   chapters,
   moodboard,
-  autoOpenFirst = false,
 }: {
   chapters: readonly LetterChapter[];
   moodboard?: Invitation['moodboard'];
-  /** On the first reading, opens chapter one by itself once all the cards have been on screen a moment. */
-  autoOpenFirst?: boolean;
 }) {
-  const [autoOpened, setAutoOpened] = useState(false);
-  const touched = useRef(false);
-  const cards = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = cards.current;
-    if (!autoOpenFirst || !el || typeof IntersectionObserver === 'undefined') return;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        clearTimeout(timer);
-        if (entry?.isIntersecting && !touched.current) {
-          timer = setTimeout(() => {
-            if (!touched.current) setAutoOpened(true);
-            observer.disconnect();
-          }, 2000);
-        }
-      },
-      { threshold: 1 },
-    );
-    observer.observe(el);
-    return () => {
-      clearTimeout(timer);
-      observer.disconnect();
-    };
-  }, [autoOpenFirst]);
-
   return (
     <div className={styles.page}>
-      <div ref={cards} className={`${styles.inner} ${styles.cards}`}>
-        {chapters.map((c, i) => (
-          <ChapterCard
-            key={c.id}
-            chapter={c}
-            autoOpen={i === 0 && autoOpened}
-            onToggle={() => {
-              touched.current = true;
-            }}
-          />
+      <div className={`${styles.inner} ${styles.cards}`}>
+        {chapters.map((c) => (
+          <ChapterCard key={c.id} chapter={c} />
         ))}
         {moodboard && <Moodboard moodboard={moodboard} />}
       </div>

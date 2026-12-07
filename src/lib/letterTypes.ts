@@ -25,34 +25,37 @@ const chapterSchema = z.object({
   /** Optional; falls back to the theme's default icon. */
   icon: z.enum(['home', 'ring', 'sunset', 'bible']).optional(),
   events: z.array(eventSchema).min(1).max(2),
-  vibe: required('the vibe'),
-  dressCode: required('the colour'),
-  dressCodeNote: z.string().optional(),
-  /** Colour strip under "The colour" (hex codes). Left out, the chapter's theme supplies a default. */
-  swatches: z
-    .array(
-      z.object({
-        name: z.string().optional(),
-        hex: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Write each colour like: Champagne #F7E7CE'),
-      }),
-    )
-    .max(12)
-    .optional(),
+});
+
+/** How a name is printed on the card: the full name, and a line for the family under it. */
+const personSchema = z.object({
+  fullName: required('the full name'),
+  /** e.g. "D/O CA Pauly and Shaija Pauly". */
+  parents: z.string().optional(),
+  /** The family home, e.g. "Chettungal House, Ayroor". */
+  home: z.string().optional(),
 });
 
 /** The wedding invitation: the same for every guest, kept in src/content/invitation.ts. */
 export const invitationSchema = z.object({
   bride: required('the bride’s name'),
   groom: required('the groom’s name'),
+  /** Optional: the names as printed on the card (the short names stay on the envelope). */
+  brideDetails: personSchema.optional(),
+  groomDetails: personSchema.optional(),
   /** Handwriting font for the names (an id from src/lib/handwriting.ts). */
   fontId: z.string(),
   cover: z.object({
+    /** A Bible verse at the top of the card. */
+    verse: z.object({ text: required('the verse'), reference: required('the verse reference') }),
     /** Small line above the names, e.g. "Together with their families". */
     intro: required('the line above the names'),
     /** The invitation itself, under the names. */
     invite: required('the invitation line'),
   }),
   chapters: z.array(chapterSchema).min(1),
+  /** The note after the event cards, signed with the couple's names. */
+  closing: z.object({ note: required('the closing note'), signoff: required('the sign-off') }),
   /** An optional link under the event cards, such as a Pinterest board for outfit ideas. */
   moodboard: z
     .object({

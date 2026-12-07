@@ -12,10 +12,10 @@ zod, self-hosted `@fontsource` fonts, GitHub Pages via Actions. No Supabase, no 
 ## Content
 
 - Everything a guest sees is in `src/content/invitation.ts` (`Invitation` in `src/lib/letterTypes.ts`):
-  bride, groom, handwriting `fontId`, `cover.intro` / `cover.invite`, `chapters` (the event cards),
-  optional `moodboard`. The repo is public, so this content is public; that is the owner's choice.
-- `src/lib/letterTypes.test.ts` validates the real file. The current events are placeholders until
-  the couple supplies real dates, venues and map links.
+  bride, groom (short names: envelope, sign-off), optional `brideDetails` / `groomDetails` (full
+  name and family line such as "D/o CA Pauly", printed on the card), handwriting `fontId`, `cover.verse` / `cover.intro` / `cover.invite`, `chapters`
+  (the event cards), `closing` (note + sign-off), optional `moodboard`. The repo is public, so this content is public; that is the owner's choice.
+- `src/lib/letterTypes.test.ts` validates the real file.
 - Times: written in India time, shown in Asia/Kolkata.
 
 ## The flow
@@ -28,8 +28,9 @@ zod, self-hosted `@fontsource` fonts, GitHub Pages via Actions. No Supabase, no 
 - The seal is drawn (`src/envelope/WaxSeal.tsx`, forest-green wax, "A & M" monogram). It lifts off
   whole on tap; `navigator.vibrate(15)`. Reduced motion: it just fades.
 - Then the card (`src/letter/InvitationCard.tsx`, lazy chunk) in one vertical scroll (`LetterScroll`,
-  thin progress line): cover page (`CoverPage`: intro, names written by pen, flourish, invitation
-  line), then the event cards (`ChaptersPage`).
+  thin progress line): cover page (`CoverPage`: Bible verse, intro, names written by pen, flourish,
+  invitation line), the event cards (`ChaptersPage`), then `ClosingPage` (note, sign-off, names in
+  handwriting).
 - A refresh in the same tab skips the envelope and the pen writing (`src/lib/openedSession.ts`, key
   `invitation`). Unknown routes redirect to `#/`.
 
@@ -39,17 +40,16 @@ Ivory embossed paper, soft luxe, river-green palette (`data-palette="river"` in 
 card; the envelope pictures stay cream. Cormorant Garamond (display/body), Cinzel (small caps),
 handwriting font for the names. Card is light-only. Colour via `color-mix` on tokens, no hard-coded rgba.
 
-- Event cards: themed (pearl, jewel without red, gold, pastel-metallic, all greens in river), collapsed
-  by default, icon with closed/open crossfade (home, ring box, sunset, Bible), no chevron. The venue
-  is a dotted-underline link with a pin icon (no "Get directions" button). "The colour" shows named
-  chips (`swatches`; pearl and gold have defaults).
+- Event cards: plain cards, always showing their details (no expand/collapse, no vibe or colour).
+  Themed (pearl, jewel without red, gold, pastel-metallic, all greens in river), with an icon (home,
+  ring box, sunset, Bible) and the title, then date, time and venue. The venue is a dotted-underline
+  link with a pin icon (no "Get directions" button).
 - The names are written letter by letter (`PenWriting`, `penTiming`, capped at 4.5 s) with a feather
   quill (`PenCursor`: no CSS filters or will-change on it; shadow inside the SVG; clock from the
   letters' CSS animation startTime). Tap skips; reduced motion shows all at once; full text always
   available to screen readers. First opening only.
 - First opening only: 3 s after the names finish (or are skipped) the card eases down to the events
-  (`autoAdvanceAfterMs`); any touch, wheel or key cancels it, as does having scrolled already. Chapter
-  one opens by itself once all cards have been on screen for 2 s, unless the guest opened one.
+  (`autoAdvanceAfterMs`); any touch, wheel or key cancels it, as does having scrolled already.
 - No instruction text anywhere ("scroll", "tap", "click"). Compact type (body about 16px).
 - Favicon/apple icon: two interlocked green rings (`npm run icons:build`). Artwork: `docs/ASSETS.md`.
 

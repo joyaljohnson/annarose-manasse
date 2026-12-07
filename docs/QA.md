@@ -7,13 +7,13 @@ What is already checked by machines, and what still needs a real phone.
 Run all of it with `npm run ci:local` (type check, lint, unit tests, build) and `npm run e2e` (the
 browser tests, against the real invitation content).
 
-| Area                                                                                                  | How                             |
-| ----------------------------------------------------------------------------------------------------- | ------------------------------- |
-| Dates, weekdays, times (India), the invitation file is valid (dates, map links, font, unique ids)     | Unit tests (`src/**/*.test.ts`) |
-| Greeting, envelope with the couple's names, seal, card, event cards and map links at 360, 390, 430 px | `e2e/invitation.spec.ts`        |
-| Pen writing and tap-to-finish, refresh skips the envelope, automatic scroll and cancelling it         | `e2e/invitation.spec.ts`        |
-| Reduced motion, handwriting fonts failing to load, no console errors or warnings, old links           | `e2e/invitation.spec.ts`        |
-| Accessibility (WCAG 2.1 A and AA) on every screen, with axe                                           | `e2e/a11y.spec.ts`              |
+| Area                                                                                               | How                             |
+| -------------------------------------------------------------------------------------------------- | ------------------------------- |
+| Dates, weekdays, times (India), the invitation file is valid (dates, map links, font, unique ids)  | Unit tests (`src/**/*.test.ts`) |
+| Greeting, envelope, seal, verse, card, event cards, map links and closing note at 360, 390, 430 px | `e2e/invitation.spec.ts`        |
+| Pen writing and tap-to-finish, refresh skips the envelope, automatic scroll and cancelling it      | `e2e/invitation.spec.ts`        |
+| Reduced motion, handwriting fonts failing to load, no console errors or warnings, old links        | `e2e/invitation.spec.ts`        |
+| Accessibility (WCAG 2.1 A and AA) on every screen, with axe                                        | `e2e/a11y.spec.ts`              |
 
 Lighthouse (mobile) should be re-run on the production build: targets are Performance >= 90,
 Accessibility >= 95, Best Practices >= 95.
@@ -26,7 +26,7 @@ Accessibility >= 95, Best Practices >= 95.
 - [ ] The envelope turns over, the green A & M seal can be tapped, it lifts off, the flap opens, the card rises. Tap during it: it skips to the end.
 - [ ] The names are written out; a tap finishes them. A few seconds later the card eases down to the events.
 - [ ] Swiping scrolls smoothly. Nothing scrolls sideways. The bottom bar and notch do not cover text.
-- [ ] Event cards open and close; the place links open the map.
+- [ ] Each event card shows its date, time and place; the place links open the map. The closing note is at the end.
 - [ ] Rotate to landscape: still usable. Turn on Dark Mode: the card stays light.
 
 ### 2. Inside WhatsApp (iPhone and Android)

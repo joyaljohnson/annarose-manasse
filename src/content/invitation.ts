@@ -7,8 +7,22 @@ import type { Invitation } from '../lib/letterTypes';
 export const invitation: Invitation = {
   bride: 'Annarose',
   groom: 'Manasse',
+  brideDetails: {
+    fullName: 'Anna Rose Paul',
+    parents: 'D/O CA Pauly and Shaija Pauly',
+    home: 'Chettungal House, Ayroor',
+  },
+  groomDetails: {
+    fullName: 'Manasse Sunny',
+    parents: 'S/O Sunny and Gracy',
+    home: 'Kaithavalappil House',
+  },
   fontId: 'parisienne',
   cover: {
+    verse: {
+      text: 'I have found the one whom my soul loves.',
+      reference: 'Song of Songs 3:4',
+    },
     intro: 'Together with their families',
     invite: 'request the pleasure of your company as they celebrate their marriage',
   },
@@ -26,8 +40,6 @@ export const invitation: Invitation = {
           mapsUrl: 'https://maps.app.goo.gl/W6GQpP2basVFxs9aA',
         },
       ],
-      vibe: 'Intimate, cultural & sweet beginnings. Family blessing, laughter & shared joy',
-      dressCode: 'Shades of white',
     },
     {
       id: 'ch2',
@@ -50,9 +62,6 @@ export const invitation: Invitation = {
           mapsUrl: 'https://maps.app.goo.gl/KbvpFx7PzDj17QhKA',
         },
       ],
-      vibe: 'Rich and traditional',
-      dressCode:
-        'Any bright colours other than red (silk, Banarasi, chikankari saree, churidar or any traditional wear)',
     },
     {
       id: 'ch3',
@@ -67,8 +76,6 @@ export const invitation: Invitation = {
           mapsUrl: 'https://maps.app.goo.gl/DFafWHWf9P5ja4RQA',
         },
       ],
-      vibe: 'Outdoor romance, sunset vows and midnight beats',
-      dressCode: 'Shades of golden',
     },
     {
       id: 'ch4',
@@ -92,8 +99,10 @@ export const invitation: Invitation = {
           mapsUrl: 'https://maps.app.goo.gl/GMe3dNhPF2bUtpBZ6',
         },
       ],
-      vibe: 'Faith, love and forever',
-      dressCode: 'Pastel metallic tissue silk saree',
     },
   ],
+  closing: {
+    note: 'Your presence is the greatest gift we could ask for. We can’t wait to celebrate this new chapter with you.',
+    signoff: 'With love,',
+  },
 };

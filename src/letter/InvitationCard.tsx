@@ -3,6 +3,7 @@ import { loadHandwritingFont } from '../lib/handwriting';
 import type { Invitation } from '../lib/letterTypes';
 import { LetterScroll } from './LetterScroll';
 import { ChaptersPage } from './pages/ChaptersPage';
+import { ClosingPage } from './pages/ClosingPage';
 import { CoverPage } from './pages/CoverPage';
 
 type InvitationCardProps = {
@@ -11,7 +12,7 @@ type InvitationCardProps = {
   firstOpening?: boolean;
 };
 
-/** The invitation itself: the card's front, then the event cards, in one vertical scroll. */
+/** The invitation itself: the card's front, the event cards and a closing note, in one vertical scroll. */
 export function InvitationCard({ invitation, firstOpening = false }: InvitationCardProps) {
   const [written, setWritten] = useState(false);
   const onWritten = useCallback(() => setWritten(true), []);
@@ -30,14 +31,9 @@ export function InvitationCard({ invitation, firstOpening = false }: InvitationC
       {
         key: 'events',
         label: 'Events',
-        node: (
-          <ChaptersPage
-            chapters={invitation.chapters}
-            moodboard={invitation.moodboard}
-            autoOpenFirst={firstOpening}
-          />
-        ),
+        node: <ChaptersPage chapters={invitation.chapters} moodboard={invitation.moodboard} />,
       },
+      { key: 'closing', label: 'With love', node: <ClosingPage invitation={invitation} /> },
     ],
     [invitation, firstOpening, onWritten],
   );

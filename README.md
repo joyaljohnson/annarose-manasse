@@ -2,8 +2,8 @@
 
 A small website that opens like a real envelope: "You're invited", then an envelope addressed
 from Annarose & Manasse flies in, turns over, and the green wax seal opens it. Inside is the
-invitation card (the couple's names written out like a pen) and one card per event with the date,
-time, place (with a map link), vibe and colour.
+invitation card (a Bible verse, then the couple's names written out like a pen), one card per
+event with the date, time and place (with a map link), and a closing note from the couple.
 
 There is no server, database, login or tracking. It is a static site on GitHub Pages, and
 **everything on it is public**, including whatever you write in the invitation.
@@ -12,11 +12,15 @@ There is no server, database, login or tracking. It is a static site on GitHub P
 
 Everything a guest sees is in one file: [`src/content/invitation.ts`](src/content/invitation.ts).
 
-- `bride`, `groom`: the names on the envelope and the card.
+- `bride`, `groom`: the short names on the envelope and the sign-off.
+- `brideDetails`, `groomDetails` (optional): the full name and family line printed on the card,
+  e.g. `{ fullName: 'Anna Rose Paul', parents: 'D/O CA Pauly and Shaija Pauly', home: 'Chettungal House, Ayroor' }`.
 - `fontId`: the handwriting for the names (ids are in `src/lib/handwriting.ts`).
+- `cover.verse`: the Bible verse at the top (text and reference).
 - `cover.intro`, `cover.invite`: the lines above and below the names.
-- `chapters`: one entry per event (date `YYYY-MM-DD`, time `HH:MM` in India time or `null`,
-  venue name, a full Google Maps link, vibe, colour, optional colour chips).
+- `chapters`: one card per event (title, theme, up to two times and places: date `YYYY-MM-DD`,
+  time `HH:MM` in India time or `null`, venue name, a full Google Maps link).
+- `closing`: the note after the events and its sign-off (signed with both names).
 - `moodboard` (optional): a link shown after the event cards.
 
 `npm test` checks the file (a wrong date or a missing map link fails with a clear message).

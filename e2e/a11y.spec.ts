@@ -29,17 +29,15 @@ test('the envelope, front and back', async ({ page }) => {
   await scan(page, 'envelope back');
 });
 
-test('the invitation card, with every event open', async ({ page }) => {
+test('the invitation card, the events and the closing note', async ({ page }) => {
   await openInvitation(page);
   await page.getByRole('heading', { level: 1 }).click(); // finish the writing
   await page.waitForTimeout(700);
   await scan(page, 'cover');
-  for (const card of await page.getByRole('button', { name: /Chapter/ }).all()) {
-    await card.scrollIntoViewIfNeeded();
-    await card.click();
-  }
-  await page.waitForTimeout(700);
-  await scan(page, 'events open');
+  await page.getByRole('article').first().scrollIntoViewIfNeeded();
+  await scan(page, 'events');
+  await page.getByRole('article').last().scrollIntoViewIfNeeded();
+  await scan(page, 'closing');
 });
 
 test.describe('reduced motion', () => {

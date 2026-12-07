@@ -7,7 +7,7 @@ const base = {
   bride: 'A',
   groom: 'B',
   fontId: 'parisienne',
-  cover: { intro: 'Together', invite: 'Come' },
+  cover: { verse: { text: 'Love', reference: '1 Cor 13' }, intro: 'Together', invite: 'Come' },
   chapters: [
     {
       id: 'c1',
@@ -17,10 +17,9 @@ const base = {
       events: [
         { date: '2026-12-25', time: null, venueName: 'V', mapsUrl: 'https://example.com/x' },
       ],
-      vibe: 'v',
-      dressCode: 'd',
     },
   ],
+  closing: { note: 'Thanks', signoff: 'With love,' },
 };
 
 describe('invitationSchema', () => {

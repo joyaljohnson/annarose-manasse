@@ -14,25 +14,60 @@ type CoverPageProps = {
   onWritten?: () => void;
 };
 
-const START_MS = 900; // let the card finish fading in first
+/** The lines under a name: parents, then the family home. */
+function Family({
+  person,
+  className,
+  style,
+}: {
+  person: Invitation['brideDetails'];
+  className: string;
+  style: CSSProperties | undefined;
+}) {
+  if (!person?.parents && !person?.home) return null;
+  return (
+    <span className={`${styles.family} ${className}`} style={style}>
+      {person.parents && <span>{person.parents}</span>}
+      {person.home && <span className={styles.home}>{person.home}</span>}
+    </span>
+  );
+}
 
-/** The front of the invitation card: the intro line, the couple's names and the invitation. */
+const START_MS = 900; // let the card finish fading in first
+const GAP_MS = 350; // the pen lifts between the two names
+
+/** The front of the invitation card: a verse, the intro line, the couple's names and the invitation. */
 export function CoverPage({ invitation, write = false, onWritten }: CoverPageProps) {
   const [skipped, setSkipped] = useState(false);
   const [startedAt] = useState(() => performance.now());
   const innerRef = useRef<HTMLDivElement>(null);
-  const namesRef = useRef<HTMLHeadingElement>(null);
+  const brideRef = useRef<HTMLSpanElement>(null);
+  const groomRef = useRef<HTMLSpanElement>(null);
   const animate = write && !skipped;
-  const names = `${invitation.bride}\n&\n${invitation.groom}`;
 
+  const bride = invitation.brideDetails?.fullName ?? invitation.bride;
+  const groom = `&\n${invitation.groomDetails?.fullName ?? invitation.groom}`;
+
+  // Two blocks written one after the other: the bride's name, then "& groom".
   const plan = useMemo(() => {
-    const chars = splitGraphemes(names);
-    const schedule = penSchedule(chars, { perCharMs: 150, maxTotalMs: 4500 });
-    return { chars, schedule, endMs: START_MS + schedule.totalMs };
-  }, [names]);
+    const brideChars = splitGraphemes(bride);
+    const groomChars = splitGraphemes(groom);
+    const brideSchedule = penSchedule(brideChars, { perCharMs: 150, maxTotalMs: 2400 });
+    const groomSchedule = penSchedule(groomChars, { perCharMs: 150, maxTotalMs: 2400 });
+    const groomStart = START_MS + brideSchedule.totalMs + GAP_MS;
+    return {
+      bride: { chars: brideChars, schedule: brideSchedule, startMs: START_MS },
+      groom: { chars: groomChars, schedule: groomSchedule, startMs: groomStart },
+      brideEndMs: START_MS + brideSchedule.totalMs,
+      endMs: groomStart + groomSchedule.totalMs,
+    };
+  }, [bride, groom]);
 
   const penBlocks = useMemo(
-    () => [{ ref: namesRef, startMs: START_MS, schedule: plan.schedule }],
+    () => [
+      { ref: brideRef, startMs: plan.bride.startMs, schedule: plan.bride.schedule },
+      { ref: groomRef, startMs: plan.groom.startMs, schedule: plan.groom.schedule },
+    ],
     [plan],
   );
 
@@ -46,10 +81,10 @@ export function CoverPage({ invitation, write = false, onWritten }: CoverPagePro
     return () => clearTimeout(id);
   }, [write, skipped, onWritten, plan]);
 
-  // The invitation line appears once the names are written.
-  const after: CSSProperties | undefined = animate
-    ? { animationDelay: `${plan.endMs}ms` }
-    : undefined;
+  // Lines that appear once the writing above them is done.
+  const delay = (ms: number): CSSProperties | undefined =>
+    animate ? { animationDelay: `${ms}ms` } : undefined;
+  const fade = animate ? 'fade-in' : '';
 
   return (
     <div className={styles.page}>
@@ -60,16 +95,29 @@ export function CoverPage({ invitation, write = false, onWritten }: CoverPagePro
         onPointerDown={animate ? () => setSkipped(true) : undefined}
       >
         {animate && <PenCursor containerRef={innerRef} blocks={penBlocks} startedAt={startedAt} />}
-        <p className={`${styles.label} ${animate ? 'fade-in' : ''}`}>{invitation.cover.intro}</p>
-        <h1 ref={namesRef} className={`hand ${styles.names}`}>
-          {animate ? (
-            <PenWriting chars={plan.chars} schedule={plan.schedule} startMs={START_MS} />
-          ) : (
-            names
-          )}
+        <figure className={`${styles.verse} ${fade}`}>
+          <blockquote>
+            <p>“{invitation.cover.verse.text}”</p>
+          </blockquote>
+          <figcaption className={styles.label}>{invitation.cover.verse.reference}</figcaption>
+        </figure>
+        <p className={`${styles.label} ${fade}`}>{invitation.cover.intro}</p>
+        <h1 className={styles.names}>
+          <span ref={brideRef} className={`hand ${styles.name}`}>
+            {animate ? <PenWriting {...plan.bride} /> : bride}
+          </span>
+          <Family
+            person={invitation.brideDetails}
+            className={fade}
+            style={delay(plan.brideEndMs)}
+          />
+          <span ref={groomRef} className={`hand ${styles.name}`}>
+            {animate ? <PenWriting {...plan.groom} /> : groom}
+          </span>
+          <Family person={invitation.groomDetails} className={fade} style={delay(plan.endMs)} />
         </h1>
-        <Flourish className={`${styles.flourish} ${animate ? 'fade-in' : ''}`} />
-        <p className={`${styles.invite} ${animate ? 'fade-in' : ''}`} style={after}>
+        <Flourish className={`${styles.flourish} ${fade}`} />
+        <p className={`${styles.invite} ${fade}`} style={delay(plan.endMs)}>
           {invitation.cover.invite}
         </p>
       </div>
